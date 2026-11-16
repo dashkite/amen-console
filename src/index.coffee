@@ -38,7 +38,12 @@ printSummary = ( statistics ) ->
 printTree = ( test, statistics, indent = "" ) ->
   if test.description?
     if test.children?
-      console.error indent + ( cyan test.description )
+      if test._hookError?
+        statistics.failed++
+        console.error indent + ( red "✘ #{test.description}" )
+        console.error indent + "  " + ( gray test._hookError?.stack ? test._hookError?.message ? "Unknown error" )
+      else
+        console.error indent + ( cyan test.description )
       for child in test.children
         printTree child, statistics, ( indent + "  " )
     else
@@ -57,6 +62,10 @@ printTree = ( test, statistics, indent = "" ) ->
         statistics.pending++
         console.error indent + ( yellow "? #{test.description}" )
   else
+    if test._hookError?
+      statistics.failed++
+      console.error indent + ( red "✘ Suite hook" )
+      console.error indent + "  " + ( gray test._hookError?.stack ? test._hookError?.message ? "Unknown error" )
     if test.children?
       for child in test.children
         printTree child, statistics, indent
