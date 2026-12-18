@@ -19,7 +19,8 @@
   "scripts": {
     "test": "genie test",
     "build": "genie build",
-    "release": "genie release"
+    "release": "genie release",
+    "prepare": "genie -x module -- build"
   },
   "repository": {
     "type": "git",
@@ -33,17 +34,17 @@
   },
   "homepage": "https://github.com/dashkite/module#readme",
   "devDependencies": {
-    "@dashkite/amen": "link:../amen",
+    "@dashkite/amen": "github:dashkite/amen#v0.10.0-alpha.2",
     "@dashkite/genie": "^0.20.26",
     "@dashkite/genie-clean": "^0.9.0",
     "@dashkite/genie-coffee": "^0.9.0",
     "@dashkite/genie-module": "^0.5.55",
     "@dashkite/genie-release": "^0.5.15",
-    "@dashkite/joy": "link:../joy",
+    "@dashkite/joy": "github:dashkite/joy#v0.12.46-alpha.1",
     "chalk": "^4.1.2"
   },
   "dependencies": {
-    "@dashkite/river": "link:../river",
+    "@dashkite/river": "^0.0.14",
     "chokidar": "^5.0.0",
     "colorette": "^2.0.20",
     "neo-blessed": "^0.2.0"
