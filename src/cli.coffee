@@ -8,7 +8,7 @@ import { renderBlessedTUI } from "./index"
 # CLI Arguments
 args = process.argv.slice 2
 watch = ( args.includes "--watch" ) || ( args.includes "-w" )
-index = ( args.findIndex ( arg ) -> ! ( arg.startsWith "-" ) )
+index = ( args.findIndex ( arg ) -> !( arg.startsWith "-" ))
 
 if index == -1
   console.error "Error: Please specify a test file."
@@ -16,7 +16,7 @@ if index == -1
 
 file = resolve args[ index ]
 
-if ! ( existsSync file )
+if !( existsSync file )
   console.error "Error: Test file not found: #{file}"
   process.exit 1
 
@@ -44,7 +44,7 @@ findChild = ( node, description ) ->
     else
       found = null
       for childNode in node.children
-        if ( ! childNode.description? ) && ( ! found? )
+        if ( !childNode.description? ) && ( !found? )
           match = findChild childNode, description
           if match?
             found = match
@@ -112,7 +112,7 @@ watcher = null
 active = watch
 
 observe = ->
-  unless watcher?
+  if !watcher?
     dirs = []
     if ( existsSync "src" )
       dirs.push "src"
@@ -120,7 +120,7 @@ observe = ->
       dirs.push "test"
 
     dir = dirname file
-    if ( ! ( dirs.includes dir ) ) && ( existsSync dir )
+    if ( !( dirs.includes dir )) && ( existsSync dir )
       dirs.push dir
 
     watcher = chokidar.watch dirs, ignoreInitial: true
@@ -136,7 +136,7 @@ renderBlessedTUI queue, null,
   onRerun: ->
     do run
   onToggleWatch: ->
-    active = ! active
+    active = !active
     if active
       do observe
     else

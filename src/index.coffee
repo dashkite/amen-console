@@ -16,10 +16,10 @@ getIndent = ( test ) ->
   indent
 
 printSummary = ( statistics ) ->
-  duration = ( ( Date.now() - statistics.startTime ) / 1000 ).toFixed 2
+  duration = (( Date.now() - statistics.startTime ) / 1000 ).toFixed 2
   console.error ""
   console.error bold "Test Summary:"
-  
+
   passed = green "#{statistics.passed} passed"
   failed =
     if statistics.failed > 0
@@ -28,7 +28,7 @@ printSummary = ( statistics ) ->
       "0 failed"
   skipped = yellow "#{statistics.skipped} skipped"
   pending = yellow "#{statistics.pending} pending"
-  
+
   console.error "  Tests:    #{passed}, #{failed}, #{skipped}, " +
     "#{pending} (#{statistics.total} total)"
   console.error "  Duration: #{duration}s"
@@ -84,9 +84,9 @@ streamEvents = ( iterator, target ) ->
   printTree target, statistics
   printSummary statistics
 
-renderBlessedTUI = ( iterator, target, options = {} ) ->
+renderBlessedTUI = ( iterator, target, options = {}) ->
   screen = blessed.screen autoPadding: true
-  
+
   tree = blessed.list
     parent: screen
     top: 0
@@ -118,7 +118,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
     style:
       bg: "cyan"
       fg: "black"
-  
+
   updateShortcuts = ->
     if options.onRerun?
       state = if options.isWatchActive? && do options.isWatchActive then "{bold}w: Watch{/bold}" else "w: Watch"
@@ -127,7 +127,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
       shortcuts.setContent "  ↑/↓: Nav | ←/→: Jump | ↵: Toggle | q: Quit"
 
   do updateShortcuts
-  
+
   statistics =
     passed: 0
     failed: 0
@@ -165,10 +165,10 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
     skipped = statistics.skipped
     pending = statistics.pending
     total = statistics.total
-    
+
     percent = 0
     if total > 0
-      percent = Math.round( ( passed + failed + skipped + pending ) / total * 100 )
+      percent = Math.round(( passed + failed + skipped + pending ) / total * 100 )
 
     filled = Math.round( percent / 10 )
     bar = "█".repeat( filled ) + "░".repeat( 10 - filled )
@@ -186,13 +186,13 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
     updating = true
     items = []
     tests = []
-    
+
     walk = ( test, indent = "" ) ->
       if test?
         if test.description?
           test.lineIndex = items.length
           tests.push test
-          
+
           label = ( gray "•" ) + " #{test.description}"
           if test.status == "passed"
             label = ( green "✔" ) + " #{test.description}"
@@ -205,7 +205,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
             label = ( yellow "?" ) + " #{test.description}"
           else if test.status == "running"
             label = ( yellow "*" ) + " #{test.description}"
-          
+
           if test.children?
             items.push indent + ( cyan "+ " + test.description )
             for child in test.children
@@ -224,7 +224,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
               walk child, indent
 
     walk target
-    
+
     selected = tree.selected
     tree.setItems items
     tree.select selected
@@ -270,7 +270,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
   try
     for await event from iterator
       test = event.test
-      
+
       switch event.type
         when "suite:start"
           statistics.passed = 0
@@ -301,11 +301,11 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
         when "test:pending"
           statistics.pending++
           test.status = "pending"
-      
+
       do renderTreeView
       do updateStatus
       do screen.render
-    
+
     updateStatus true
     do screen.render
 
@@ -315,7 +315,7 @@ renderBlessedTUI = ( iterator, target, options = {} ) ->
     do process.stdin.pause
     throw error
 
-printLegacyTree = ( [ description, result ], indent = "" ) ->
+printLegacyTree = ([ description, result ], indent = "" ) ->
   if Array.isArray result
     console.error indent + blue( description )
     for child in result
@@ -371,7 +371,7 @@ streamIPCEvents = ( iterator, target ) ->
         else
           null
 
-print = ( target, options = {} ) ->
+print = ( target, options = {}) ->
   if ( process.send? ) && ( process.env.AMEN_IPC == "true" )
     if target?[ Symbol.asyncIterator ]?
       streamIPCEvents target, target
@@ -379,9 +379,9 @@ print = ( target, options = {} ) ->
       undefined
   else
     mode = options.mode
-    if ! mode?
+    if !mode?
       isTest = process.env.npm_lifecycle_event == "test"
-      isCI = ( process.env.CI? ) || ( ! process.stdout.isTTY ) || isTest
+      isCI = ( process.env.CI? ) || ( !process.stdout.isTTY ) || isTest
       mode = if isCI then "stream" else "tui"
 
     if target?[ Symbol.asyncIterator ]?
